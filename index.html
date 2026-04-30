@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sermon Content Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #5B3FA8;
+    --brand-light: #f0edfc;
+    --brand-mid: #9880e0;
+    --text: #1a1a1a;
+    --text-muted: #777;
+    --text-hint: #aaa;
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e5e2dd;
+    --border-mid: #d5d2cc;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 20px;
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .logo-cross {
+    font-size: 18px;
+    color: var(--brand);
+    letter-spacing: 2px;
+  }
+
+  /* ── LAYOUT ── */
+  .page { max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── HERO ── */
+  .hero { text-align: center; margin-bottom: 2.5rem; padding-top: 0.5rem; }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .hero p { font-size: 14px; color: var(--text-muted); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 14px;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-hint);
+    margin-bottom: 14px;
+  }
+
+  /* ── FORM FIELDS ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input, .field textarea {
+    padding: 9px 12px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fafaf8;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  .field input:focus, .field textarea:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(91,63,168,0.08);
+  }
+  .field textarea { resize: vertical; line-height: 1.6; min-height: 100px; }
+  .span2 { grid-column: 1 / -1; }
+
+  /* ── TABS ── */
+  .tab-row { display: flex; gap: 5px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--brand-light); color: var(--brand); border-color: var(--brand-mid); }
+
+  /* ── CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .chip.active { font-weight: 600; }
+
+  /* ── GENERATE BUTTON ── */
+  .generate-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.01em;
+    margin-top: 4px;
+  }
+  .generate-btn:hover { background: #4a3290; }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { background: #bbb; cursor: not-allowed; }
+
+  /* ── ERROR ── */
+  .error-box {
+    background: #fff0f0;
+    border: 1px solid #ffcccc;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #991a1a;
+    margin-bottom: 12px;
+    display: none;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* ── LOADING ── */
+  #loadingView {
+    display: none;
+    text-align: center;
+    padding: 5rem 1rem;
+  }
+  .load-cross {
+    font-size: 30px;
+    color: var(--brand);
+    letter-spacing: 7px;
+    margin-bottom: 16px;
+    display: block;
+    animation: crossPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes crossPulse { 0%,100%{opacity:0.35} 50%{opacity:1} }
+  .load-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+  .load-msg { font-size: 13px; color: var(--text-muted); margin-bottom: 22px; }
+  .load-bar-wrap { width: 220px; height: 3px; background: var(--border); border-radius: 3px; margin: 0 auto 10px; overflow: hidden; }
+  .load-bar { height: 100%; background: var(--brand); border-radius: 3px; width: 5%; transition: width 0.5s ease; }
+  .load-hint { font-size: 11px; color: var(--text-hint); }
+
+  /* ── RESULTS ── */
+  #resultsView { display: none; }
+  .results-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .results-title { font-family: 'Lora', serif; font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .results-meta { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 12px; color: var(--text-muted); }
+  .results-meta .anchor { color: var(--brand); font-weight: 600; }
+  .top-btns { display: flex; gap: 7px; flex-shrink: 0; }
+  .sm-btn {
+    font-size: 12px;
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .sm-btn:hover { background: var(--bg); }
+
+  /* ── SECTION NAV ── */
+  .section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .nav-pill {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  /* ── RESULT SECTIONS ── */
+  .result-sec { display: none; }
+  .result-sec.active { display: block; }
+  .sec-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .sec-title-wrap { display: flex; align-items: center; gap: 8px; }
+  .sec-title { font-family: 'Lora', serif; font-size: 18px; font-weight: 600; }
+
+  .copy-btn {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--text-hint);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { background: var(--bg); color: var(--text-muted); }
+  .copy-btn.copied { background: #edfaf4; color: #0f6e56; border-color: #5dcaa5; }
+
+  .result-item {
+    border-radius: var(--radius-sm);
+    padding: 13px 14px;
+    margin-bottom: 9px;
+    border-left: 3px solid #ccc;
+    font-size: 13px;
+    line-height: 1.78;
+    color: #333;
+    white-space: pre-wrap;
+    position: relative;
+    padding-right: 56px;
+  }
+  .item-copy-wrap { position: absolute; top: 9px; right: 10px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 540px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .page { padding: 1.5rem 1rem 3rem; }
+    .site-header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="#">
+    <span class="logo-cross">✝</span>
+    Sermon Content Studio
+  </a>
+  <span style="font-size:12px;color:var(--text-hint)">Powered by Claude AI</span>
+</header>
+
+<main class="page">
+
+  <!-- FORM VIEW -->
+  <div id="formView">
+    <div class="hero">
+      <h1>Turn Sunday's Message Into a<br><em>Week of Discipleship</em></h1>
+      <p>Enter your sermon details and generate devotionals, captions, life group questions, and more.</p>
+    </div>
+
+    <!-- Sermon Details -->
+    <div class="card">
+      <p class="card-label">Sermon Details</p>
+      <div class="grid2">
+        <div class="field"><label>Sermon Title *</label><input id="fi_title" placeholder="e.g. The Good Shepherd"></div>
+        <div class="field"><label>Preacher</label><input id="fi_preacher" placeholder="e.g. Pastor James Miller"></div>
+        <div class="field"><label>Sermon Series</label><input id="fi_series" placeholder="e.g. The Gospel of John"></div>
+        <div class="field"><label>Date</label><input id="fi_date" type="date"></div>
+        <div class="field span2"><label>Biblical Anchor Text *</label><input id="fi_anchor" placeholder="e.g. John 10:1-18"></div>
+      </div>
+    </div>
+
+    <!-- Content Input -->
+    <div class="card">
+      <p class="card-label">Sermon Content</p>
+      <div class="tab-row">
+        <button class="tab active" onclick="swTab('paste',this)">Transcript / Outline</button>
+        <button class="tab" onclick="swTab('link',this)">YouTube Link</button>
+        <button class="tab" onclick="swTab('both',this)">Both</button>
+      </div>
+      <div id="tp_paste">
+        <div class="field"><label>Sermon Transcript or Outline</label>
+          <textarea id="fi_transcript" rows="6" placeholder="Paste your full sermon transcript, outline, or notes here..."></textarea>
+        </div>
+      </div>
+      <div id="tp_link" style="display:none">
+        <div class="field"><label>YouTube Video URL</label>
+          <input id="fi_yt" type="url" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+        <p style="font-size:11px;color:var(--text-hint);margin-top:5px">For best results, also paste a transcript or outline.</p>
+      </div>
+      <div id="tp_both" style="display:none">
+        <div class="field" style="margin-bottom:10px"><label>Transcript or Outline</label>
+          <textarea id="fi_transcript2" rows="5" placeholder="Paste transcript or outline..."></textarea>
+        </div>
+        <div class="field"><label>YouTube Video URL</label>
+          <input id="fi_yt2" type="url" placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+      </div>
+    </div>
+
+    <!-- Resources -->
+    <div class="card">
+      <p class="card-label">Resources to Generate</p>
+      <div class="chips" id="chipArea">
+        <button class="chip active" data-key="devotionals" data-color="#5B3FA8" data-border="#9880e0" data-bg="#f0edfc">† Daily Devotionals</button>
+        <button class="chip active" data-key="social" data-color="#0f6e56" data-border="#1d9e75" data-bg="#edfaf4">◈ Instagram Captions</button>
+        <button class="chip active" data-key="lifegroup" data-color="#854f0b" data-border="#ba7517" data-bg="#fffbf0">◆ Life Group Questions</button>
+        <button class="chip active" data-key="takeaways" data-color="#0c447c" data-border="#378add" data-bg="#ebf2ff">▸ Key Takeaways</button>
+        <button class="chip active" data-key="prayer" data-color="#72243e" data-border="#d4537e" data-bg="#fff0f6">✦ Prayer Points</button>
+        <button class="chip active" data-key="challenge" data-color="#27500a" data-border="#639922" data-bg="#eaf3de">▲ Weekly Challenge</button>
+      </div>
+    </div>
+
+    <div class="error-box" id="errBox"></div>
+    <button class="generate-btn" id="genBtn" onclick="doGenerate()">Generate Sermon Resources →</button>
+  </div>
+
+  <!-- LOADING VIEW -->
+  <div id="loadingView">
+    <span class="load-cross">✝</span>
+    <p class="load-title">Preparing your sermon resources</p>
+    <p class="load-msg" id="loadMsg">Reading the Word...</p>
+    <div class="load-bar-wrap"><div class="load-bar" id="loadBar"></div></div>
+    <p class="load-hint">This usually takes 20–40 seconds...</p>
+  </div>
+
+  <!-- RESULTS VIEW -->
+  <div id="resultsView">
+    <div class="results-top">
+      <div>
+        <div class="results-title" id="r_title"></div>
+        <div class="results-meta" id="r_meta"></div>
+      </div>
+      <div class="top-btns">
+        <button class="sm-btn" onclick="doCopyAll(this)">Copy all</button>
+        <button class="sm-btn" onclick="goBack()">← New sermon</button>
+      </div>
+    </div>
+    <div class="section-nav" id="navArea"></div>
+    <div id="secArea"></div>
+  </div>
+
+</main>
+
+<script>
+const SECS = [
+  { key:"devotionals", label:"Daily Devotionals",    sym:"†", color:"#5B3FA8", border:"#9880e0", bg:"#f8f6ff" },
+  { key:"social",      label:"Instagram Captions",   sym:"◈", color:"#0f6e56", border:"#1d9e75", bg:"#f0fdf9" },
+  { key:"lifegroup",   label:"Life Group Questions", sym:"◆", color:"#854f0b", border:"#ba7517", bg:"#fffcf5" },
+  { key:"takeaways",   label:"Key Takeaways",        sym:"▸", color:"#0c447c", border:"#378add", bg:"#f0f6ff" },
+  { key:"prayer",      label:"Prayer Points",        sym:"✦", color:"#72243e", border:"#d4537e", bg:"#fff5f8" },
+  { key:"challenge",   label:"Weekly Challenge",     sym:"▲", color:"#27500a", border:"#639922", bg:"#f5fbef" },
+];
+
+const PROMPTS = {
+  devotionals: `DEVOTIONALS\nWrite 6 daily devotionals (Monday through Saturday). Each must use this exact format:\n[DAY]: [Evocative Title]\nVERSE: [Key verse reference]\nREFLECTION: [2-3 warm pastoral paragraphs connecting sermon to daily life]\nPRAYER: [Heartfelt 3-5 sentence prayer]\n---`,
+  social:      `INSTAGRAM CAPTIONS\nWrite 10 Instagram captions. Mix: punchy one-liners, story hooks, questions, CTAs. Emotionally resonant and shareable for a church audience. 3-5 hashtags per post on a new line. Number 1-10. Separate each with ---`,
+  lifegroup:   `LIFE GROUP QUESTIONS\nWrite 6-8 small group discussion questions mixing theological, pastoral, and practical application. Number them. Make them spark real conversation. Separate with ---`,
+  takeaways:   `KEY TAKEAWAYS\nList 5-8 memorable, punchy takeaway sentences from the sermon. Number them.`,
+  prayer:      `PRAYER POINTS\nWrite 6-8 specific, actionable prayer points drawn from the sermon themes. Number each with a brief invitation + prayer sentence.`,
+  challenge:   `WEEKLY CHALLENGE\nOne bold, specific, inspiring weekly challenge. Include: bold title, 2-3 sentence explanation, a specific daily action, and a reflection question for end of week.`,
+};
+
+const LOAD_MSGS = [
+  "Reading the Word...",
+  "Crafting devotionals...",
+  "Writing Instagram captions...",
+  "Preparing life group questions...",
+  "Gathering prayer points...",
+  "Finishing up your resources...",
+];
+
+let curTab = "paste";
+let selKeys = ["devotionals","social","lifegroup","takeaways","prayer","challenge"];
+let resData = {};
+let resSel = [];
+let loadTimer = null;
+
+// Chip toggle
+document.querySelectorAll("#chipArea .chip").forEach(chip => {
+  const info = SECS.find(s => s.key === chip.dataset.key);
+  applyChipStyle(chip, true, info);
+  chip.addEventListener("click", () => {
+    const isOn = chip.classList.contains("active");
+    chip.classList.toggle("active", !isOn);
+    applyChipStyle(chip, !isOn, info);
+    if (!isOn) { if (!selKeys.includes(info.key)) selKeys.push(info.key); }
+    else selKeys = selKeys.filter(k => k !== info.key);
+  });
+});
+
+function applyChipStyle(chip, on, info) {
+  chip.style.color = on ? info.color : "";
+  chip.style.borderColor = on ? info.border : "";
+  chip.style.background = on ? info.bg : "";
+}
+
+function swTab(t, btn) {
+  curTab = t;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ["paste","link","both"].forEach(x => document.getElementById("tp_"+x).style.display = x===t ? "block" : "none");
+}
+
+function getFields() {
+  return {
+    title:      document.getElementById("fi_title").value.trim(),
+    preacher:   document.getElementById("fi_preacher").value.trim(),
+    series:     document.getElementById("fi_series").value.trim(),
+    anchor:     document.getElementById("fi_anchor").value.trim(),
+    date:       document.getElementById("fi_date").value,
+    transcript: curTab==="paste" ? document.getElementById("fi_transcript").value.trim()
+                : curTab==="both" ? document.getElementById("fi_transcript2").value.trim() : "",
+    ytLink:     curTab==="link" ? document.getElementById("fi_yt").value.trim()
+                : curTab==="both" ? document.getElementById("fi_yt2").value.trim() : "",
+  };
+}
+
+function buildPrompt(f, res) {
+  return `You are a gifted pastor creating discipleship resources. Be theologically rich, pastorally warm, and excellent.
+
+SERMON:
+Title: ${f.title}
+Preacher: ${f.preacher || "the pastor"}
+Series: ${f.series || "standalone"}
+Anchor Text: ${f.anchor}
+Date: ${f.date || "recent Sunday"}
+${f.transcript ? "\nCONTENT:\n" + f.transcript.slice(0,7000) : ""}
+${f.ytLink ? "\nYouTube: " + f.ytLink : ""}
+
+Use EXACT ALL-CAPS headers before each section: DEVOTIONALS, INSTAGRAM CAPTIONS, LIFE GROUP QUESTIONS, KEY TAKEAWAYS, PRAYER POINTS, WEEKLY CHALLENGE.
+
+${res.map(r => PROMPTS[r]).join("\n\n")}`;
+}
+
+function parseContent(text, resources) {
+  const markers = {
+    devotionals: /^DEVOTIONALS?\s*$/im,
+    social:      /^INSTAGRAM CAPTIONS?\s*$/im,
+    lifegroup:   /^LIFE GROUP QUESTIONS?\s*$/im,
+    takeaways:   /^KEY TAKEAWAYS?\s*$/im,
+    prayer:      /^PRAYER POINTS?\s*$/im,
+    challenge:   /^WEEKLY CHALLENGE\s*$/im,
+  };
+  const found = resources
+    .map(r => ({ key: r, m: markers[r]?.exec(text) }))
+    .filter(x => x.m)
+    .sort((a,b) => a.m.index - b.m.index);
+  const out = {};
+  found.forEach((item, i) => {
+    const start = item.m.index + item.m[0].length;
+    const end = i < found.length-1 ? found[i+1].m.index : text.length;
+    out[item.key] = text.slice(start, end).trim();
+  });
+  if (!Object.keys(out).length && resources.length) out[resources[0]] = text;
+  return out;
+}
+
+async function doGenerate() {
+  const f = getFields();
+  const errEl = document.getElementById("errBox");
+  errEl.style.display = "none";
+
+  if (!f.title || !f.anchor) { showErr("Please fill in Sermon Title and Biblical Anchor Text."); return; }
+  if (!selKeys.length) { showErr("Please select at least one resource type."); return; }
+
+  document.getElementById("formView").style.display = "none";
+  document.getElementById("loadingView").style.display = "block";
+  let li = 0;
+  document.getElementById("loadBar").style.width = "5%";
+  loadTimer = setInterval(() => {
+    li++;
+    if (li < LOAD_MSGS.length) {
+      document.getElementById("loadMsg").textContent = LOAD_MSGS[li];
+      document.getElementById("loadBar").style.width = (5 + li * 16) + "%";
+    }
+  }, 3500);
+
+  try {
+    const prompt = buildPrompt(f, [...selKeys]);
+    const resp = await fetch("/.netlify/functions/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ error: resp.statusText }));
+      throw new Error(err.error || "HTTP " + resp.status);
+    }
+
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    const text = data.content?.map(b => b.text || "").join("\n") || "";
+    if (!text) throw new Error("Empty response from AI.");
+
+    clearInterval(loadTimer);
+    resSel = [...selKeys];
+    resData = parseContent(text, resSel);
+    renderResults(f);
+
+  } catch (err) {
+    clearInterval(loadTimer);
+    document.getElementById("loadingView").style.display = "none";
+    document.getElementById("formView").style.display = "block";
+    showErr("Error: " + err.message);
+  }
+}
+
+function renderResults(f) {
+  document.getElementById("loadingView").style.display = "none";
+  document.getElementById("resultsView").style.display = "block";
+  document.getElementById("r_title").textContent = f.title;
+
+  const mp = [];
+  if (f.preacher) mp.push(`<span>${esc(f.preacher)}</span>`);
+  if (f.series)   mp.push(`<span>${esc(f.series)}</span>`);
+  if (f.anchor)   mp.push(`<span class="anchor">${esc(f.anchor)}</span>`);
+  if (f.date)     mp.push(`<span>${new Date(f.date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</span>`);
+  document.getElementById("r_meta").innerHTML = mp.join("");
+
+  const nav = document.getElementById("navArea");
+  const secA = document.getElementById("secArea");
+  nav.innerHTML = ""; secA.innerHTML = "";
+
+  const avail = SECS.filter(s => resSel.includes(s.key) && resData[s.key]);
+
+  avail.forEach((s, i) => {
+    // Nav pill
+    const pill = document.createElement("button");
+    pill.className = "nav-pill" + (i===0?" active":"");
+    pill.dataset.key = s.key;
+    if (i===0) pill.style.cssText = `color:${s.color};border-color:${s.border};background:${s.bg};font-weight:600`;
+    pill.innerHTML = `<span>${s.sym}</span>${s.label}`;
+    pill.onclick = () => activateSec(s.key, avail);
+    nav.appendChild(pill);
+
+    // Section
+    const sec = document.createElement("div");
+    sec.className = "result-sec" + (i===0?" active":"");
+    sec.id = "sec_" + s.key;
+
+    const items = resData[s.key].split(/\n---\n/).map(x => x.trim()).filter(Boolean);
+    let html = `<div class="sec-header">
+      <div class="sec-title-wrap">
+        <span style="font-size:18px;color:${s.color}">${s.sym}</span>
+        <span class="sec-title">${s.label}</span>
+      </div>
+      <button class="copy-btn" data-copy-key="${s.key}">Copy section</button>
+    </div>`;
+
+    if (items.length > 1) {
+      items.forEach((item, ii) => {
+        html += `<div class="result-item" style="background:${s.bg};border-left-color:${s.border}">
+          ${esc(item)}
+          <div class="item-copy-wrap"><button class="copy-btn" data-copy-key="${s.key}" data-copy-idx="${ii}">Copy</button></div>
+        </div>`;
+      });
+    } else {
+      html += `<div class="result-item" style="background:${s.bg};border-left-color:${s.border}">${esc(resData[s.key])}</div>`;
+    }
+
+    sec.innerHTML = html;
+    sec.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.copyKey;
+        const idx = btn.dataset.copyIdx;
+        let txt = resData[k] || "";
+        if (idx !== undefined) {
+          const arr = resData[k].split(/\n---\n/).map(x => x.trim()).filter(Boolean);
+          txt = arr[parseInt(idx)] || txt;
+        }
+        navigator.clipboard.writeText(txt);
+        btn.textContent = "Copied!"; btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = idx!==undefined?"Copy":"Copy section"; btn.classList.remove("copied"); }, 2000);
+      });
+    });
+    secA.appendChild(sec);
+  });
+}
+
+function activateSec(key, avail) {
+  document.querySelectorAll(".result-sec").forEach(s => s.classList.remove("active"));
+  const t = document.getElementById("sec_" + key); if (t) t.classList.add("active");
+  document.querySelectorAll(".nav-pill").forEach(p => {
+    const s = avail.find(x => x.key === p.dataset.key);
+    if (!s) return;
+    if (s.key === key) {
+      p.classList.add("active");
+      p.style.cssText = `color:${s.color};border-color:${s.border};background:${s.bg};font-weight:600`;
+    } else {
+      p.classList.remove("active");
+      p.style.cssText = "";
+    }
+  });
+}
+
+function doCopyAll(btn) {
+  const all = resSel.filter(r => resData[r])
+    .map(r => { const s = SECS.find(x => x.key===r); return `=== ${s.label.toUpperCase()} ===\n\n${resData[r]}`; })
+    .join("\n\n\n");
+  navigator.clipboard.writeText(all);
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy all", 2000);
+}
+
+function goBack() {
+  document.getElementById("resultsView").style.display = "none";
+  document.getElementById("formView").style.display = "block";
+}
+
+function showErr(msg) {
+  const el = document.getElementById("errBox");
+  el.textContent = msg; el.style.display = "block";
+}
+
+function esc(t) {
+  return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>
